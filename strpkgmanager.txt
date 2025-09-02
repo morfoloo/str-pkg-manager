@@ -1,0 +1,83 @@
+str() {
+    if [[ -z "$1" ]]; then
+        echo "error: no operation specified (use --help for help)"
+        return 1
+    fi
+
+    case "$1" in
+        --help|-h)
+            cat <<EOF
+usage:  str <operation> [options] [packages]
+
+operations:
+  install, i       Install package(s)
+  remove, rm       Remove package(s)
+  purge, rmd       Remove with deps
+  update, up       Refresh package databases
+  upgrade, ug      Upgrade system
+  search, s        Search packages
+  list, l          List installed packages
+  info             Show package info
+  files, owns      Find owner of a file
+  orphans          List orphaned packages
+  clean            Remove cache (safe)
+  fullclean        Remove cache (all)
+
+examples:
+  str install neofetch
+  str remove firefox
+  str update
+  str upgrade
+  str search neovim
+EOF
+            ;;
+        install|i)
+            shift
+            sudo pacman -S "$@"
+            ;;
+        remove|rm)
+            shift
+            sudo pacman -R "$@"
+            ;;
+        purge|rmd)
+            shift
+            sudo pacman -Rns "$@"
+            ;;
+        update|up)
+            sudo pacman -Sy
+            ;;
+        upgrade|ug)
+            sudo pacman -Syu
+            ;;
+        search|s)
+            shift
+            pacman -Ss "$@"
+            ;;
+        list|l)
+            shift
+            pacman -Q "$@"
+            ;;
+        info)
+            shift
+            pacman -Qi "$@"
+            ;;
+        files|owns)
+            shift
+            pacman -Qo "$@"
+            ;;
+        orphans)
+            pacman -Qdt
+            ;;
+        clean)
+            sudo pacman -Sc
+            ;;
+        fullclean)
+            sudo pacman -Scc
+            ;;
+        *)
+            echo "error: invalid operation '$1'"
+            echo "       (use --help for help)"
+            return 1
+            ;;
+    esac
+}
